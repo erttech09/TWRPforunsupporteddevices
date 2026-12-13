@@ -1,0 +1,45 @@
+name: Build TWRP - ATLAS
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout ATLAS Device Tree
+        uses: actions/checkout@v4
+        with:
+          path: device/vestel/ATLAS
+
+      - name: Initialize and Sync TWRP Manifest
+        run: |
+          mkdir -p ~/twrp
+          cd ~/twrp
+          repo init -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-11 --depth=1
+          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+          rm -rf device/vestel/ATLAS
+          ln -s "$GITHUB_WORKSPACE/device/vestel/ATLAS" device/vestel/ATLAS
+
+      - name: Build Recovery Image
+        run: |
+          cd ~/twrp
+          source build/envsetup.sh
+          lunch omni_ATLAS-eng
+          mka recoveryimage
+
+      - name: Prepare ATLASRecovery.img
+        if: success()
+        run: |
+          cp ~/twrp/out/target/product/ATLAS/recovery.img "$GITHUB_WORKSPACE/ATLASRecovery.img"
+
+      - name: Upload Artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ATLASRecovery
+          path: ATLASRecovery.img
+          if-no-files-found: error
