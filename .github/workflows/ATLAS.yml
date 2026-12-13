@@ -36,9 +36,9 @@ jobs:
           repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp -b twrp-11
           repo sync --no-clone-bundle --current-branch --force-sync -j4
 
-          mkdir -p device/vestel/ATLAS
-          rsync -a --exclude='.git' --exclude='.github' "$GITHUB_WORKSPACE/" device/vestel/ATLAS/
-          ls -la device/vestel/ATLAS
+          mkdir -p "$HOME/twrp/device/vestel/ATLAS"
+          rsync -a --exclude='.git' --exclude='.github' "$GITHUB_WORKSPACE/ATLAS/" "$HOME/twrp/device/vestel/ATLAS/"
+          ls -la "$HOME/twrp/device/vestel/ATLAS"
 
       - name: Start Compilation
         run: |
@@ -47,6 +47,7 @@ jobs:
           export ALLOW_MISSING_DEPENDENCIES=true
           lunch omni_ATLAS-eng
           mka recoveryimage
+          cp "$HOME/twrp/out/target/product/ATLAS/recovery.img" /home/runner/ATLASRecovery.img
 
       - name: Generate Dynamic Build Name
         run: |
@@ -56,4 +57,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: twrp-ATLAS-${{ env.BUILD_DATE }}
-          path: /home/runner/twrp/out/target/product/ATLAS/recovery.img
+          path: /home/runner/ATLASRecovery.img
