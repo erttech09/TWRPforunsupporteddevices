@@ -1,0 +1,9 @@
+      - name: Initialize and Sync TWRP Manifest
+        run: |
+          mkdir -p ~/twrp
+          cd ~/twrp
+          ~/bin/repo init -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-11 --depth=1
+          ~/bin/repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+          mkdir -p device/vestel
+          rm -rf device/vestel/ATLAS
+          ln -s "$GITHUB_WORKSPACE/device/vestel/ATLAS" device/vestel/ATLAS
