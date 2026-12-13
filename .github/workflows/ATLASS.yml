@@ -38,12 +38,9 @@ jobs:
         run: |
           cd workspace
           repo sync --no-clone-bundle --current-branch --force-sync --fail-fast -j1
+
           mkdir -p device/vestel/ATLAS
-          if [ -d "$GITHUB_WORKSPACE/ATLAS" ]; then
-            rsync -av --exclude='workspace' --exclude='.git' --exclude='.github' "$GITHUB_WORKSPACE/ATLAS/" device/vestel/ATLAS/
-          else
-            rsync -av --exclude='workspace' --exclude='.git' --exclude='.github' "$GITHUB_WORKSPACE/" device/vestel/ATLAS/
-          fi
+          rsync -av --exclude='workspace' --exclude='.git' --exclude='.github' "$GITHUB_WORKSPACE/ATLAS/" device/vestel/ATLAS/
 
       - name: Start Compilation
         run: |
