@@ -6,3 +6,4 @@
 #
 
 LOCAL_PATH := device/vestel/ATLAS
+$(call inherit-product, vendor/twrp/config/common.mk)
